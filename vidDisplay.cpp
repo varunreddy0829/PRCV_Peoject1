@@ -1,5 +1,7 @@
 /*
 Name: Varun Reddy Patlolla
+Date:
+
 */
 
 #include <cstdio>
@@ -9,6 +11,8 @@ Name: Varun Reddy Patlolla
 
 
 #include "opencv2/opencv.hpp" //General openCV header file
+
+#include "filter.h"
 
 
 //Function Prototype
@@ -33,25 +37,32 @@ int main (int argc, char *argv[]){
 
     cv::namedWindow("Video",1);
     cv::Mat frame;
+    cv::Mat output;
+    cv::Mat* currentImage;
+
+    char lastKey = 0;
 
     for(;;){
-            *capdev >> frame; // (operator '>>' overloading == capdev -> read(frame)) get a new frame from the camera, treat as a stream
-            if(frame.empty() ){
-                printf("frame is empty\n");
-                break;
-            }
-            cv::imshow("Video", frame);
+        *capdev >> frame;
+        if(frame.empty()) break;
 
-            // See if there is a waiting keystroke
-            char key = cv::waitKey(10); //Wait for a keystroke or atleast 10ms before iterating again or go to next line
-            if(key == 'q') {
-                break;
-            }
-            if(key == 's'){
-                saveUniqueImage(frame);
-            }
+        char key = cv::waitKey(10);
+        if(key == 'q') break;
+        if(key == 'e') lastKey = 'e';
+        if(key == 'n') lastKey = 'n';  // normal display
 
+        if(lastKey == 'e'){
+            SepiaToneFilter(frame, output);
+            currentImage = &output;
+
+        } else {
+            currentImage = &frame;
+        }
+        cv::imshow("Video", *currentImage);
+
+        if(key == 's') saveUniqueImage(*currentImage);
     }
+
     delete capdev;
 
     return (0);
