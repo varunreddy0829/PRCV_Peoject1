@@ -1,10 +1,7 @@
 /*
 Name: Varun Reddy Patlolla
 Date: January 22, 2026
-Purpose: Display live video from webcam with options to:
-         - Save frames (press 's')
-         - Display greyscale using cvtColor (press 'g')
-         - Display alternative greyscale (press 'h')
+Purpose: Display live video from webcam with various filters
 */
 
 #include <cstdio>
@@ -26,18 +23,15 @@ int main(int argc, char *argv[]) {
     // Open the video device
     capdev = new cv::VideoCapture(0);
     
-    // Check if the video device is opened or not
     if(!capdev->isOpened()) {
         printf("Unable to open video device\n");
         return(-1);
     }
     
-    // Get some properties of the image
     cv::Size refS((int)capdev->get(cv::CAP_PROP_FRAME_WIDTH), 
                   (int)capdev->get(cv::CAP_PROP_FRAME_HEIGHT));
     printf("Expected size: %d %d\n", refS.width, refS.height);
     
-    // Give camera time to warm up
     printf("Initializing camera...\n");
     std::this_thread::sleep_for(std::chrono::milliseconds(2000));
     printf("Camera ready!\n");
@@ -45,17 +39,30 @@ int main(int argc, char *argv[]) {
     cv::namedWindow("Video", 1);
     cv::Mat frame;
     cv::Mat displayFrame;
+    cv::Mat sobelX, sobelY;
     
-    // State variables for different display modes
-    enum DisplayMode { COLOR, GREYSCALE_CVTCOLOR, GREYSCALE_CUSTOM };
+    // Display modes
+    enum DisplayMode { 
+        COLOR, 
+        GREYSCALE_CVTCOLOR, 
+        GREYSCALE_CUSTOM, 
+        BLUR,
+        SOBEL_X,
+        SOBEL_Y,
+        MAGNITUDE
+    };
     DisplayMode currentMode = COLOR;
     
     printf("\nControls:\n");
     printf("  q - Quit\n");
     printf("  s - Save current frame\n");
-    printf("  g - Toggle cvtColor greyscale\n");
-    printf("  h - Toggle custom greyscale\n");
-    printf("  c - Return to color mode\n\n");
+    printf("  c - Color mode\n");
+    printf("  g - cvtColor greyscale\n");
+    printf("  h - Custom greyscale\n");
+    printf("  b - Blur (5x5)\n");
+    printf("  x - Sobel X\n");
+    printf("  y - Sobel Y\n");
+    printf("  m - Gradient Magnitude\n\n");
     
     for(;;) {
         *capdev >> frame;
@@ -72,19 +79,36 @@ int main(int argc, char *argv[]) {
                 break;
                 
             case GREYSCALE_CVTCOLOR:
-                // Task 3: Use OpenCV's cvtColor function
                 cv::cvtColor(frame, displayFrame, cv::COLOR_BGR2GRAY);
                 break;
                 
             case GREYSCALE_CUSTOM:
-                // Task 4: Use custom greyscale function
                 greyscale(frame, displayFrame);
+                break;
+                
+            case BLUR:
+                blur5x5_2(frame, displayFrame);
+                break;
+                
+            case SOBEL_X:
+                sobelX3x3(frame, sobelX);
+                cv::convertScaleAbs(sobelX, displayFrame);
+                break;
+                
+            case SOBEL_Y:
+                sobelY3x3(frame, sobelY);
+                cv::convertScaleAbs(sobelY, displayFrame);
+                break;
+                
+            case MAGNITUDE:
+                sobelX3x3(frame, sobelX);
+                sobelY3x3(frame, sobelY);
+                magnitude(sobelX, sobelY, displayFrame);
                 break;
         }
         
         cv::imshow("Video", displayFrame);
         
-        // See if there is a waiting keystroke
         char key = cv::waitKey(10);
         
         if(key == 'q') {
@@ -92,6 +116,10 @@ int main(int argc, char *argv[]) {
         }
         else if(key == 's') {
             saveUniqueImage(displayFrame);
+        }
+        else if(key == 'c') {
+            currentMode = COLOR;
+            printf("Mode: Color\n");
         }
         else if(key == 'g') {
             currentMode = GREYSCALE_CVTCOLOR;
@@ -101,9 +129,21 @@ int main(int argc, char *argv[]) {
             currentMode = GREYSCALE_CUSTOM;
             printf("Mode: Custom Greyscale\n");
         }
-        else if(key == 'c') {
-            currentMode = COLOR;
-            printf("Mode: Color\n");
+        else if(key == 'b') {
+            currentMode = BLUR;
+            printf("Mode: Blur\n");
+        }
+        else if(key == 'x') {
+            currentMode = SOBEL_X;
+            printf("Mode: Sobel X\n");
+        }
+        else if(key == 'y') {
+            currentMode = SOBEL_Y;
+            printf("Mode: Sobel Y\n");
+        }
+        else if(key == 'm') {
+            currentMode = MAGNITUDE;
+            printf("Mode: Gradient Magnitude\n");
         }
     }
     
@@ -111,14 +151,6 @@ int main(int argc, char *argv[]) {
     return(0);
 }
 
-/**
- * The 'saveUniqueImage' function saves the image frame to the directory with a unique filename.
- * The filename pattern is "capture_<number>.png", where number increments to avoid overwriting existing files
- * 
- * The function automatically finds the next available filename to save the image.
- * 
- * @param frame [const cv::Mat&] The image to save (an OpenCV matrix, constant reference)
- */
 void saveUniqueImage(const cv::Mat& frame) {
     int counter = 0;
     std::string filename;
