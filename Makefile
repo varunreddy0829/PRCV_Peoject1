@@ -1,14 +1,23 @@
-CXX = g++
-CXXFLAGS = -std=c++17 `pkg-config --cflags opencv4`
-LDFLAGS = `pkg-config --libs opencv4` -lstdc++fs
+# Makefile for OpenCV projects
+# Sushma Ramesh
 
+CC = g++
+CFLAGS = -std=c++17 -I/opt/homebrew/include/opencv4
+LDFLAGS = -L/opt/homebrew/lib -lopencv_core -lopencv_highgui -lopencv_videoio -lopencv_imgcodecs -lopencv_imgproc
+
+# Targets
 all: imgDisplay vidDisplay
 
 imgDisplay: imgDisplay.cpp
-	$(CXX) $(CXXFLAGS) -o imgDisplay imgDisplay.cpp $(LDFLAGS)
+	$(CC) $(CFLAGS) -o imgDisplay imgDisplay.cpp $(LDFLAGS)
 
-vidDisplay: vidDisplay.cpp
-	$(CXX) $(CXXFLAGS) -o vidDisplay vidDisplay.cpp $(LDFLAGS)
+vidDisplay: vidDisplay.cpp filters.o
+	$(CC) $(CFLAGS) -o vidDisplay vidDisplay.cpp filters.o $(LDFLAGS)
+
+filters.o: filters.cpp filters.h
+	$(CC) $(CFLAGS) -c filters.cpp
 
 clean:
-	rm -f imgDisplay vidDisplay
+	rm -f imgDisplay vidDisplay filters.o capture_*.png
+
+.PHONY: all clean

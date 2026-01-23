@@ -1,86 +1,138 @@
 /*
 Name: Varun Reddy Patlolla
+Date: January 22, 2026
+Purpose: Display live video from webcam with options to:
+         - Save frames (press 's')
+         - Display greyscale using cvtColor (press 'g')
+         - Display alternative greyscale (press 'h')
 */
 
 #include <cstdio>
 #include <cstring>
 #include <string>
 #include <filesystem>
+#include <iostream>
+#include <thread>
+#include <chrono>
+#include "opencv2/opencv.hpp"
+#include "filters.h"
 
-
-#include "opencv2/opencv.hpp" //General openCV header file
-
-
-//Function Prototype
+// Function Prototypes
 void saveUniqueImage(const cv::Mat& frame);
 
-int main (int argc, char *argv[]){
-
-    cv::VideoCapture *capdev; // Creating a pointer that can potentially store address to cv::VideoCapture
-
-    //Open the video device
-    capdev = new cv::VideoCapture(0); //Allocating memory on heap for cv::VideoCapture Object; Open the webcam there; capdev holds address to this heap memory
-    //Check if the video device is opened or not
-    if(!capdev->isOpened()){
+int main(int argc, char *argv[]) {
+    cv::VideoCapture *capdev;
+    
+    // Open the video device
+    capdev = new cv::VideoCapture(0);
+    
+    // Check if the video device is opened or not
+    if(!capdev->isOpened()) {
         printf("Unable to open video device\n");
         return(-1);
     }
-
-    // Get some Properties of the image
-    cv:: Size refS((int)capdev->get(cv::CAP_PROP_FRAME_WIDTH), 
-                   (int)capdev->get(cv::CAP_PROP_FRAME_HEIGHT));
+    
+    // Get some properties of the image
+    cv::Size refS((int)capdev->get(cv::CAP_PROP_FRAME_WIDTH), 
+                  (int)capdev->get(cv::CAP_PROP_FRAME_HEIGHT));
     printf("Expected size: %d %d\n", refS.width, refS.height);
-
-    cv::namedWindow("Video",1);
+    
+    // Give camera time to warm up
+    printf("Initializing camera...\n");
+    std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+    printf("Camera ready!\n");
+    
+    cv::namedWindow("Video", 1);
     cv::Mat frame;
-
-    for(;;){
-            *capdev >> frame; // (operator '>>' overloading == capdev -> read(frame)) get a new frame from the camera, treat as a stream
-            if(frame.empty() ){
-                printf("frame is empty\n");
+    cv::Mat displayFrame;
+    
+    // State variables for different display modes
+    enum DisplayMode { COLOR, GREYSCALE_CVTCOLOR, GREYSCALE_CUSTOM };
+    DisplayMode currentMode = COLOR;
+    
+    printf("\nControls:\n");
+    printf("  q - Quit\n");
+    printf("  s - Save current frame\n");
+    printf("  g - Toggle cvtColor greyscale\n");
+    printf("  h - Toggle custom greyscale\n");
+    printf("  c - Return to color mode\n\n");
+    
+    for(;;) {
+        *capdev >> frame;
+        
+        if(frame.empty()) {
+            printf("frame is empty\n");
+            break;
+        }
+        
+        // Process frame based on current mode
+        switch(currentMode) {
+            case COLOR:
+                displayFrame = frame.clone();
                 break;
-            }
-            cv::imshow("Video", frame);
-
-            // See if there is a waiting keystroke
-            char key = cv::waitKey(10); //Wait for a keystroke or atleast 10ms before iterating again or go to next line
-            if(key == 'q') {
+                
+            case GREYSCALE_CVTCOLOR:
+                // Task 3: Use OpenCV's cvtColor function
+                cv::cvtColor(frame, displayFrame, cv::COLOR_BGR2GRAY);
                 break;
-            }
-            if(key == 's'){
-                saveUniqueImage(frame);
-            }
-
+                
+            case GREYSCALE_CUSTOM:
+                // Task 4: Use custom greyscale function
+                greyscale(frame, displayFrame);
+                break;
+        }
+        
+        cv::imshow("Video", displayFrame);
+        
+        // See if there is a waiting keystroke
+        char key = cv::waitKey(10);
+        
+        if(key == 'q') {
+            break;
+        }
+        else if(key == 's') {
+            saveUniqueImage(displayFrame);
+        }
+        else if(key == 'g') {
+            currentMode = GREYSCALE_CVTCOLOR;
+            printf("Mode: cvtColor Greyscale\n");
+        }
+        else if(key == 'h') {
+            currentMode = GREYSCALE_CUSTOM;
+            printf("Mode: Custom Greyscale\n");
+        }
+        else if(key == 'c') {
+            currentMode = COLOR;
+            printf("Mode: Color\n");
+        }
     }
+    
     delete capdev;
-
-    return (0);
+    return(0);
 }
-
 
 /**
  * The 'saveUniqueImage' function saves the image frame to the directory with a unique filename.
  * The filename pattern is "capture_<number>.png", where number increments to avoid overwriting existing files
  * 
- * The function automatically find the next available filename to save the image.
+ * The function automatically finds the next available filename to save the image.
  * 
- * @param frame [const cv::Mat&] The image to save (an openCV matrix, constant reference)
+ * @param frame [const cv::Mat&] The image to save (an OpenCV matrix, constant reference)
  */
-
-void saveUniqueImage(const cv::Mat& frame){
+void saveUniqueImage(const cv::Mat& frame) {
     int counter = 0;
     std::string filename;
-
+    
     do {
         filename = "capture_" + std::to_string(counter) + ".png";
         counter++;
     } while (std::filesystem::exists(filename));
-
+    
     bool isSaved = cv::imwrite(filename, frame);
+    
     if (isSaved) {
         std::cout << "Saved " << filename << std::endl;
     } else {
         std::cerr << "Failed to save image\n";
     }
-
 }
