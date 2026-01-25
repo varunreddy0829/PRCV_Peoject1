@@ -1,7 +1,7 @@
 /*
-Name: Varun Reddy Patlolla
+Name: Sushma Ramesh
 Date: January 22, 2026
-Purpose: Display live video from webcam with various filters
+Purpose: Display live video from webcam with various filters including depth-based effects
 */
 
 #include <cstdio>
@@ -13,6 +13,7 @@ Purpose: Display live video from webcam with various filters
 #include <chrono>
 #include "opencv2/opencv.hpp"
 #include "filters.h"
+#include "DA2Network.hpp"
 
 // Function Prototypes
 void saveUniqueImage(const cv::Mat& frame);
@@ -36,10 +37,16 @@ int main(int argc, char *argv[]) {
     std::this_thread::sleep_for(std::chrono::milliseconds(2000));
     printf("Camera ready!\n");
     
+    // Initialize Depth Anything V2 network
+    printf("Loading Depth Anything V2 model...\n");
+    DA2Network depthNet("model_fp16.onnx");
+    printf("Depth model loaded!\n");
+    
     cv::namedWindow("Video", 1);
     cv::Mat frame;
     cv::Mat displayFrame;
     cv::Mat sobelX, sobelY;
+    cv::Mat depthMap;
     
     // Display modes
     enum DisplayMode { 
@@ -49,7 +56,8 @@ int main(int argc, char *argv[]) {
         BLUR,
         SOBEL_X,
         SOBEL_Y,
-        MAGNITUDE
+        MAGNITUDE,
+        DEPTH_COLORMAP
     };
     DisplayMode currentMode = COLOR;
     
@@ -62,7 +70,8 @@ int main(int argc, char *argv[]) {
     printf("  b - Blur (5x5)\n");
     printf("  x - Sobel X\n");
     printf("  y - Sobel Y\n");
-    printf("  m - Gradient Magnitude\n\n");
+    printf("  m - Gradient Magnitude\n");
+    printf("  d - Depth Colormap (creative filter!)\n\n");
     
     for(;;) {
         *capdev >> frame;
@@ -105,6 +114,28 @@ int main(int argc, char *argv[]) {
                 sobelY3x3(frame, sobelY);
                 magnitude(sobelX, sobelY, displayFrame);
                 break;
+                
+            case DEPTH_COLORMAP:
+                {
+                    // Resize for speed (reduce by half)
+                    cv::Mat resized;
+                    cv::resize(frame, resized, cv::Size(), 0.5, 0.5);
+                    
+                    // Calculate scale factor for network input
+                    float scale_factor = 256.0 / resized.rows;
+                    
+                    // Set input and run depth network
+                    depthNet.set_input(resized, scale_factor);
+                    depthNet.run_network(depthMap, resized.size());
+                    
+                    // Apply colormap (JET: red=close, blue=far)
+                    cv::Mat colorMapped;
+                    cv::applyColorMap(depthMap, colorMapped, cv::COLORMAP_JET);
+                    
+                    // Resize back to original size for display
+                    cv::resize(colorMapped, displayFrame, frame.size());
+                }
+                break;
         }
         
         cv::imshow("Video", displayFrame);
@@ -144,6 +175,10 @@ int main(int argc, char *argv[]) {
         else if(key == 'm') {
             currentMode = MAGNITUDE;
             printf("Mode: Gradient Magnitude\n");
+        }
+        else if(key == 'd') {
+            currentMode = DEPTH_COLORMAP;
+            printf("Mode: Depth Colormap (Creative Filter!)\n");
         }
     }
     
