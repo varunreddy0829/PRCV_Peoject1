@@ -13,4 +13,7 @@ int applyEmboss(cv::Mat &src, cv::Mat &dst, double direction_x = 0.7071, double 
 // Effect 3: Blur everything except detected faces
 int blurOutsideFaces(cv::Mat &src, cv::Mat &dst, std::vector<cv::Rect> &faces, int blurSize = 21);
 
+// Effect 4: Cartoonization effect with bilateral filtering, quantization, and edge overlay
+int applyCartoonization(cv::Mat &src, cv::Mat &dst, int numBilateral = 3, int colorLevels = 8);
+
 #endif
