@@ -1,5 +1,5 @@
 /*
-Name: Varun Reddy Patlolla
+Name: Sushma Ramesh
 Date: January 22, 2026
 Purpose: Display live video from webcam with options to:
          - Save frames (press 's')
