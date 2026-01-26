@@ -8,6 +8,7 @@ Date:
 #include <cstring>
 #include <string>
 #include <filesystem>
+#include "faceDetect.h"
 
 
 #include "opencv2/opencv.hpp" //General openCV header file
@@ -38,6 +39,10 @@ int main (int argc, char *argv[]){
     cv::namedWindow("Video",1);
     cv::Mat frame;
     cv::Mat output;
+    cv::Mat grey;
+    std::vector<cv::Rect> faces;
+    cv::Rect last(0,0,0,0);
+
     cv::Mat* currentImage;
 
     char lastKey = 0;
@@ -49,20 +54,54 @@ int main (int argc, char *argv[]){
         char key = cv::waitKey(10);
         if(key == 'q') break;
         if(key == 'e') lastKey = 'e';
+        if(key == 'v') lastKey = 'v';
+        if(key == 'b') lastKey = 'b';
+        if(key == 'i') lastKey = 'i';
+
+        if(key=='f') lastKey = 'f'; //Detecting Faces key
         if(key == 'n') lastKey = 'n';  // normal display
 
+
+        //Task5: Sepia Tone Filter
         if(lastKey == 'e'){
             SepiaToneFilter(frame, output);
             currentImage = &output;
+        } else if(lastKey == 'v'){
+            blur5x5_1(frame,output);
+            currentImage = &output;
+        }else if(lastKey == 'b'){
+            blur5x5_2(frame,output);
+            currentImage = &output;
+        }else if(lastKey == 'i'){
+            blurQuantize(frame,output,10);
+            currentImage = &output;
+        }else if(lastKey == 'f'){
+            //Convert the image to greyscale
+            cv::cvtColor(frame, grey,cv::COLOR_BGR2GRAY,0);
 
-        } else {
+            //Detect Faces
+            detectFaces(grey,faces);
+
+            //Draw boxes around faces
+            drawBoxes(frame, faces);
+
+            // add a little smoothing by averaging the last two detections
+            if( faces.size() > 0 ) {
+                last.x = (faces[0].x + last.x)/2;
+                last.y = (faces[0].y + last.y)/2;
+                last.width = (faces[0].width + last.width)/2;
+                last.height = (faces[0].height + last.height)/2;
+            }
+            currentImage = &frame;
+        }else{
             currentImage = &frame;
         }
+
         cv::imshow("Video", *currentImage);
 
         if(key == 's') saveUniqueImage(*currentImage);
     }
-
+    printf("Terminating\n");
     delete capdev;
 
     return (0);
