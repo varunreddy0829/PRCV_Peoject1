@@ -1,5 +1,5 @@
 /*
-Name: Varun Reddy Patlolla
+Name: Sushma Ramesh
 Date: January 22, 2026
 Purpose: Implementation of image filter functions
 */

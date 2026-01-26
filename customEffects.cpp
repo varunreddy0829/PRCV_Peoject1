@@ -1,3 +1,8 @@
+/*
+Name: Sushma Ramesh
+Date: January 25, 2026
+Purpose: Implementation of custom video effects for Task 12 including fog, emboss, cartoon, and face-based filters
+*/
 #include "customEffects.h"
 #include <opencv2/opencv.hpp>
 #include <cmath>

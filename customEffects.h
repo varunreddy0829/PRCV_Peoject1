@@ -1,3 +1,8 @@
+/*
+Name: Sushma Ramesh
+Date: January 25, 2026
+Purpose: Header file declaring custom effect function prototypes for Task 12
+*/
 #ifndef CUSTOM_EFFECTS_H
 #define CUSTOM_EFFECTS_H
 

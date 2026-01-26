@@ -80,7 +80,7 @@ int main(int argc, char *argv[]) {
                 displayFrame = frame.clone();
                 break;
                 
-            case 1: { // Effect 1: High Contrast + Saturation
+            case 1: { // Effect 1: ENHANCED High Contrast + Saturation (MORE VISIBLE)
                 cv::Mat hsv;
                 cv::cvtColor(frame, hsv, cv::COLOR_BGR2HSV);
                 
@@ -88,19 +88,24 @@ int main(int argc, char *argv[]) {
                     for(int j = 0; j < hsv.cols; j++) {
                         cv::Vec3b &pixel = hsv.at<cv::Vec3b>(i, j);
                         
-                        // Boost saturation
-                        int s = (int)(pixel[1] * 1.8);
+                        // EXTREME saturation boost for dramatic effect
+                        int s = (int)(pixel[1] * 2.5);  // Increased from 1.8 to 2.5
                         pixel[1] = std::min(255, s);
                         
-                        // Enhance contrast and brightness
-                        int v = (int)((pixel[2] - 128) * 1.5 + 128 + 30);
+                        // STRONG contrast and brightness
+                        int v = (int)((pixel[2] - 128) * 2.0 + 128 + 50);  // Increased multiplier and offset
                         pixel[2] = std::max(0, std::min(255, v));
+                        
+                        // Optional: slight hue shift for extra pop
+                        pixel[0] = (pixel[0] + 10) % 180;
                     }
                 }
                 
                 cv::cvtColor(hsv, displayFrame, cv::COLOR_HSV2BGR);
                 break;
             }
+
+
                 
             case 2: { // Effect 2: Strong Emboss
                 cv::Mat sobelX, sobelY;
@@ -135,20 +140,24 @@ int main(int argc, char *argv[]) {
                 break;
             }
                 
-            case 3: { // Effect 3: Fog
+            case 3: { // Effect 3: STRONG Dynamic Fog (MORE VISIBLE)
                 cv::Mat fakeDepth = cv::Mat::zeros(frame.size(), CV_8UC1);
                 int centerX = frame.cols / 2;
                 int centerY = frame.rows / 2;
                 float maxDist = sqrt(pow(centerX, 2) + pow(centerY, 2));
                 
+                // Create more aggressive depth gradient
                 for(int i = 0; i < fakeDepth.rows; i++) {
                     for(int j = 0; j < fakeDepth.cols; j++) {
                         float dist = sqrt(pow(j - centerX, 2) + pow(i - centerY, 2));
-                        float depthVal = (dist / maxDist) * 255;
+                        // Amplify depth differences
+                        float depthVal = pow(dist / maxDist, 0.7) * 255;  // Power < 1 increases contrast
                         fakeDepth.at<uchar>(i, j) = std::min(255, (int)depthVal);
                     }
                 }
-                applyFog(frame, fakeDepth, displayFrame, 0.85, cv::Scalar(200, 210, 230));
+                
+                // Apply HEAVY fog with stronger density
+                applyFog(frame, fakeDepth, displayFrame, 1.2, cv::Scalar(180, 190, 220));  // Increased density from 0.85 to 1.2, darker fog color
                 break;
             }
                 
