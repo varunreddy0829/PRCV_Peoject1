@@ -24,7 +24,7 @@ int main(int argc, char *argv[]) {
     cv::VideoCapture *capdev;
     
     // Try camera 0 first, then 1
-    capdev = new cv::VideoCapture(0);
+    capdev = new cv::VideoCapture(1);
     if(!capdev->isOpened()) {
         printf("Camera 0 failed, trying camera 1...\n");
         delete capdev;
