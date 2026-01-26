@@ -20,8 +20,8 @@ void saveUniqueImage(const cv::Mat& frame);
 int main(int argc, char *argv[]) {
     cv::VideoCapture *capdev;
     
-    // Open the video device
-    capdev = new cv::VideoCapture(0);
+    // Open the video device - using camera 1
+    capdev = new cv::VideoCapture(1);
     
     if(!capdev->isOpened()) {
         printf("Unable to open video device\n");
@@ -60,8 +60,8 @@ int main(int argc, char *argv[]) {
     printf("  g - cvtColor greyscale\n");
     printf("  h - Custom greyscale\n");
     printf("  b - Blur (5x5)\n");
-    printf("  x - Sobel X\n");
-    printf("  y - Sobel Y\n");
+    printf("  x - Sobel X (vertical edges)\n");
+    printf("  y - Sobel Y (horizontal edges)\n");
     printf("  m - Gradient Magnitude\n\n");
     
     for(;;) {
@@ -80,6 +80,7 @@ int main(int argc, char *argv[]) {
                 
             case GREYSCALE_CVTCOLOR:
                 cv::cvtColor(frame, displayFrame, cv::COLOR_BGR2GRAY);
+                cv::cvtColor(displayFrame, displayFrame, cv::COLOR_GRAY2BGR);
                 break;
                 
             case GREYSCALE_CUSTOM:
@@ -92,18 +93,19 @@ int main(int argc, char *argv[]) {
                 
             case SOBEL_X:
                 sobelX3x3(frame, sobelX);
-                cv::convertScaleAbs(sobelX, displayFrame);
+                cv::convertScaleAbs(sobelX, displayFrame, 2.0);  // 2x amplification
                 break;
                 
             case SOBEL_Y:
                 sobelY3x3(frame, sobelY);
-                cv::convertScaleAbs(sobelY, displayFrame);
+                cv::convertScaleAbs(sobelY, displayFrame, 2.0);  // 2x amplification
                 break;
                 
             case MAGNITUDE:
                 sobelX3x3(frame, sobelX);
                 sobelY3x3(frame, sobelY);
                 magnitude(sobelX, sobelY, displayFrame);
+                cv::convertScaleAbs(displayFrame, displayFrame, 1.5);  // 1.5x amplification
                 break;
         }
         
@@ -135,11 +137,11 @@ int main(int argc, char *argv[]) {
         }
         else if(key == 'x') {
             currentMode = SOBEL_X;
-            printf("Mode: Sobel X\n");
+            printf("Mode: Sobel X (vertical edges)\n");
         }
         else if(key == 'y') {
             currentMode = SOBEL_Y;
-            printf("Mode: Sobel Y\n");
+            printf("Mode: Sobel Y (horizontal edges)\n");
         }
         else if(key == 'm') {
             currentMode = MAGNITUDE;
