@@ -26,7 +26,7 @@ int main(int argc, char *argv[]) {
   DA2Network da_net( "model_fp16.onnx" );
 
   // open the video device
-  capdev = new cv::VideoCapture(0);
+  capdev = new cv::VideoCapture(1);
   if( !capdev->isOpened() ) {
     printf("Unable to open video device\n");
     return(-1);
