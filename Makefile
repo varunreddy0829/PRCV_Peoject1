@@ -16,8 +16,8 @@ vidDisplay: vidDisplay.cpp filters.o
 
 filters.o: filters.cpp filters.h
 	$(CC) $(CFLAGS) -c filters.cpp
-
+blurTest: blurTest.cpp filters.o
+	$(CC) $(CFLAGS) -o blurTest blurTest.cpp filters.o $(LDFLAGS)
 clean:
 	rm -f imgDisplay vidDisplay filters.o capture_*.png
-
 .PHONY: all clean
