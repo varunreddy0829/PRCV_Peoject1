@@ -33,10 +33,13 @@ int greyscale(cv::Mat &src, cv::Mat &dst) {
         cv::Vec3b *dstRow = dst.ptr<cv::Vec3b>(i);
         
         for(int j = 0; j < src.cols; j++) {
-            unsigned char blueValue = srcRow[j][0];
-            dstRow[j][0] = blueValue;
-            dstRow[j][1] = blueValue;
-            dstRow[j][2] = blueValue;
+            // Use inverted red channel for a creative effect
+            unsigned char redValue = srcRow[j][2];  // Red is index 2
+            unsigned char invertedValue = 255 - redValue;
+
+            dstRow[j][0] = invertedValue;  // Blue
+            dstRow[j][1] = invertedValue;  // Green
+            dstRow[j][2] = invertedValue;  // Red
         }
     }
     
