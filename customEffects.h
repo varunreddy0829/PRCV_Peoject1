@@ -1,5 +1,5 @@
 /*
-Name: Sushma Ramesh
+Name: Sushma Ramesh, Varun Reddy Patlolla
 Date: January 25, 2026
 Purpose: Header file declaring custom effect function prototypes for Task 12
 */

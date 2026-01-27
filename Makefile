@@ -26,20 +26,20 @@ imgDisplay.o: imgDisplay.cpp
 # -----------------------------
 # Video Display (Main Project)
 # -----------------------------
-vidDisplay: vidDisplay.o filter.o utils.o faceDetect.o extensions.o customEffects.o
+vidDisplay: vidDisplay.o filters.o utils.o faceDetect.o extensions.o customEffects.o
 	$(CXX) $(CXXFLAGS) -o vidDisplay \
-	vidDisplay.o filter.o utils.o faceDetect.o extensions.o customEffects.o \
+	vidDisplay.o filters.o utils.o faceDetect.o extensions.o customEffects.o \
 	$(LDFLAGS)
 
 vidDisplay.o: vidDisplay.cpp \
-	filter.h utils.h faceDetect.h extensions.h customEffects.h DA2Network.hpp
+	filters.h utils.h faceDetect.h extensions.h customEffects.h DA2Network.hpp
 	$(CXX) $(CXXFLAGS) -c vidDisplay.cpp
 
 # -----------------------------
 # Modules
 # -----------------------------
-filter.o: filter.cpp filter.h utils.h
-	$(CXX) $(CXXFLAGS) -c filter.cpp
+filters.o: filters.cpp filters.h utils.h
+	$(CXX) $(CXXFLAGS) -c filters.cpp
 
 utils.o: utils.cpp utils.h
 	$(CXX) $(CXXFLAGS) -c utils.cpp

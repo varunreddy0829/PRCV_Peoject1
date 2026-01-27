@@ -1,5 +1,5 @@
 /*
-Name: Varun Reddy Patlolla, Sushma Ramesh
+Name(s): Varun Reddy Patlolla, Sushma Ramesh
 Date: 2026-01-25
 
 Description: A simple image display program that reads an image from a file and

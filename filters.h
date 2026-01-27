@@ -1,11 +1,13 @@
 /*
-Name:
-Date:
+Name(s): Varun Reddy Patlolla, Sushma Ramesh
+Date: 2026-01-25
 
+Description: A header file that contains function prototypes for various image
+filters.
 */
 
-#ifndef FILTER_H
-#define FILTER_H
+#ifndef FILTERS_H
+#define FILTERS_H
 
 #include "utils.h"
 #include <opencv2/opencv.hpp>

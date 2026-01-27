@@ -1,9 +1,12 @@
 /*
-Name: Varun Reddy Patlolla
-Date:
+Name(s): Varun Reddy Patlolla, Sushma Ramesh
+Date: 2026-01-25
+
+Description: A video display program that reads a video from a file and displays
+it in a window. It also implements various filters and extensions.
 */
 
-#include "filter.h"
+#include "filters.h"
 #include "opencv2/opencv.hpp" //General openCV header file
 #include <cstdio>
 #include <cstring>
@@ -291,10 +294,10 @@ int main(int argc, char *argv[]) {
       currentImage = &output;
     }
 
-    //-----Extension (Keys 4, 5, 6) moved to processVideoExtension-----
+    //-----Extension -----
 
     else if (lastKey == 'E') {
-      // Extension Mode (Keys 1-9 internal)
+      // Extension Mode (Keys 1-3 internal)
       processVideoExtension(frame, output, key, frameCounter);
       currentImage = &output;
     } else {

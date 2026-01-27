@@ -1,11 +1,14 @@
 /*
-Name: Varun Reddy Patlolla
+Name(s): Varun Reddy Patlolla, Sushma Ramesh
 Date: 2026-01-25
+
+Description: A source file that implements the extensions functionality for the
+PRCV project.
 */
 
 #include "extensions.h"
 #include "faceDetect.h"
-#include "filter.h"
+#include "filters.h"
 #include <cmath>
 #include <cstdlib> // for rand()
 #include <filesystem>

@@ -1,5 +1,5 @@
 /*
-Name: Sushma Ramesh
+Name: Sushma Ramesh , Varun Reddy Patlolla
 Date: January 25, 2026
 Purpose: Implementation of custom video effects for Task 12 including fog,
 emboss, cartoon, and face-based filters

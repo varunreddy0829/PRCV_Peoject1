@@ -1,6 +1,9 @@
 /*
-Name: Varun Reddy Patlolla
+Name(s): Varun Reddy Patlolla, Sushma Ramesh
 Date: 2026-01-25
+
+Description: A header file that has function prototypes for the extensions
+functionality for the PRCV project.
 */
 
 #ifndef EXTENSIONS_H

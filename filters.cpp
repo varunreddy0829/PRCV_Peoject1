@@ -1,9 +1,17 @@
+/*
+Name(s): Varun Reddy Patlolla, Sushma Ramesh
+Date: 2026-01-25
+
+Description: A filter program that contain functions to implements various
+filters on an image.
+*/
+
 #include <algorithm> // for std::min
 #include <cstdio>
 #include <cstring>
 #include <vector>
 
-#include "filter.h"
+#include "filters.h"
 #include "utils.h"
 
 #include "opencv2/opencv.hpp"
