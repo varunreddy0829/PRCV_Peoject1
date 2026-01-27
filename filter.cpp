@@ -8,6 +8,7 @@
 
 #include "opencv2/opencv.hpp"
 
+//---- STask 4: greyscale filter ----
 /**
  * Converts a color image to greyscale using a custom method.
  *
@@ -47,6 +48,18 @@ int greyscale(cv::Mat &src, cv::Mat &dst) {
   return 0;
 }
 
+//---- STask 5: epia Tone Filter ----
+
+/**
+ * @brief Applies a Sepia Tone filter to the image.
+ *
+ * Converts the image to a reddish-brown tone (sepia) using a standard
+ * transformation matrix. Results are clamped to the 0-255 range.
+ *
+ * @param src [cv::Mat&] The source color image.
+ * @param dst [cv::Mat&] The destination image.
+ * @return int Returns 0 on success.
+ */
 int SepiaToneFilter(cv::Mat &src, cv::Mat &dst) {
   // Create destination image with same size/type as src
   dst.create(src.size(), src.type());
@@ -79,6 +92,14 @@ int SepiaToneFilter(cv::Mat &src, cv::Mat &dst) {
   return 0;
 }
 
+//---- STask 6: blur filter ----
+/**
+ * @brief Applies a 5x5 Gaussian blur using a generic convolution object.
+ *
+ * @param src [cv::Mat&] The source image.
+ * @param dst [cv::Mat&] The destination image.
+ * @return int Returns 0 on success.
+ */
 int blur5x5_1(cv::Mat &src, cv::Mat &dst) {
 
   Filter filterObj; // uses default 5x5 Gaussian filter internally
@@ -86,6 +107,16 @@ int blur5x5_1(cv::Mat &src, cv::Mat &dst) {
   return 0;
 }
 
+/**
+ * @brief Applies a 5x5 Gaussian blur using separable filters.
+ *
+ * This implementation is more efficient than the 2D convolution as it separates
+ * the kernel into 1x5 and 5x1 passes.
+ *
+ * @param src [cv::Mat&] The source image.
+ * @param dst [cv::Mat&] The destination image.
+ * @return int Returns 0 on success.
+ */
 int blur5x5_2(cv::Mat &src, cv::Mat &dst) {
   // Separable filters derived from Filter class
   Filter hFilter({{1, 2, 4, 2, 1}});         // 1x5
@@ -95,6 +126,17 @@ int blur5x5_2(cv::Mat &src, cv::Mat &dst) {
   return 0;
 }
 
+/**
+ * @brief Performs a generalized 2D convolution on a BGR image.
+ *
+ * Iterates over the image pixels and applies the filter kernel defined in the
+ * Filter object. Handles boundary checking and normalization.
+ *
+ * @param src [cv::Mat&] The source image.
+ * @param dst [cv::Mat&] The destination image.
+ * @param filter_obj [const Filter&] The filter kernel and properties.
+ * @return cv::Mat The destination image.
+ */
 cv::Mat Convolve_BGR(cv::Mat &src, cv::Mat &dst, const Filter &filter_obj) {
   /*
 
@@ -147,6 +189,17 @@ cv::Mat Convolve_BGR(cv::Mat &src, cv::Mat &dst, const Filter &filter_obj) {
   return dst;
 }
 
+/**
+ * @brief Performs separable convolution on a BGR image.
+ *
+ * Applies the horizontal filter pass followed by the vertical filter pass.
+ * Uses a pointer-based approach for performance optimization.
+ *
+ * @param src [cv::Mat&] The source image.
+ * @param hFilter [const Filter&] The horizontal filter kernel.
+ * @param vFilter [const Filter&] The vertical filter kernel.
+ * @return cv::Mat The destination image.
+ */
 cv::Mat convolution_BGR_seperable_ptr(cv::Mat &src, const Filter &hFilter,
                                       const Filter &vFilter) {
   int rows = src.rows;
@@ -327,6 +380,17 @@ int sobelY3x3(cv::Mat &src, cv::Mat &dst) {
  * Calculate gradient magnitude from Sobel X and Y.
  * Magnitude = sqrt(sx*sx + sy*sy)
  */
+/**
+ * @brief Calculates the gradient magnitude from horizontal and vertical Sobel
+ * images.
+ *
+ * Computes Euclidean distance: magnitude = sqrt(sx^2 + sy^2).
+ *
+ * @param sx [cv::Mat&] The Sobel X gradient image (16-bit signed).
+ * @param sy [cv::Mat&] The Sobel Y gradient image (16-bit signed).
+ * @param dst [cv::Mat&] The output magnitude image (8-bit unsigned).
+ * @return int Returns 0 on success, -1 on empty input.
+ */
 int magnitude(cv::Mat &sx, cv::Mat &sy, cv::Mat &dst) {
   if (sx.empty() || sy.empty()) {
     printf("Error: Input images are empty\n");
@@ -354,6 +418,17 @@ int magnitude(cv::Mat &sx, cv::Mat &sy, cv::Mat &dst) {
 }
 // ----------------Task 9--------------------
 
+/**
+ * @brief Applies a blur followed by color quantization.
+ *
+ * Reduces the number of distinct colors in the image associated with spatial
+ * blurring, creating a posterized or cartoon-like effect.
+ *
+ * @param src [cv::Mat&] The source image.
+ * @param dst [cv::Mat&] The destination image.
+ * @param levels [int] The number of quantization levels per channel.
+ * @return int Returns 0 on success.
+ */
 int blurQuantize(cv::Mat &src, cv::Mat &dst, int levels) {
   // Step 1: blur the image first
   cv::Mat blurred;

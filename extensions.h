@@ -25,9 +25,15 @@ void manageExtensionGUI(bool active, const std::string &winName);
  * Handles internal key mappings (1-9).
  * Applies filters and draws overlay.
  */
-void processVideoExtension(cv::Mat &src, cv::Mat &dst, char key);
+void processVideoExtension(cv::Mat &src, cv::Mat &dst, char key,
+                           int frameCounter);
 
 // Helper for saving
 void saveExtensionImage(const cv::Mat &frame);
+
+// Animated Filters (triggered by keys 4, 5, 6)
+void applyGlitchArt(cv::Mat &src, cv::Mat &dst, int frameCounter);
+void applyPsychedelicRainbow(cv::Mat &src, cv::Mat &dst, int frameCounter);
+void applyNeonGlow(cv::Mat &src, cv::Mat &dst, int frameCounter);
 
 #endif

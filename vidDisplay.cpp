@@ -14,9 +14,22 @@ Date:
 #include "extensions.h"
 #include "faceDetect.h"
 
+#include "customEffects.h"
+
 // Function Prototype
 void saveUniqueImage(const cv::Mat &frame);
 
+/**
+ * @brief Main function for the video display application.
+ *
+ * Initializes video capture, manages the main event loop, handles key inputs
+ * for various filters, and manages the Extension GUI.
+ *
+ * @param argc Number of command line arguments (unused).
+ * @param argv Command line arguments (unused).
+ * @return int Returns 0 on successful execution, -1 if video device cannot be
+ * opened.
+ */
 int main(int argc, char *argv[]) {
 
   cv::VideoCapture *capdev;
@@ -51,6 +64,7 @@ int main(int argc, char *argv[]) {
 
   cv::Mat *currentImage;
   char lastKey = 0;
+  int frameCounter = 0;
 
   for (;;) {
     *capdev >> frame;
@@ -86,6 +100,18 @@ int main(int argc, char *argv[]) {
       lastKey = 'h';
     if (key == 'd')
       lastKey = 'd';
+    if (key == '1' && lastKey != 'E')
+      lastKey = '1';
+    if (key == '2' && lastKey != 'E')
+      lastKey = '2';
+    if (key == '3' && lastKey != 'E')
+      lastKey = '3';
+    if (key == '4' && lastKey != 'E')
+      lastKey = '4';
+    if (key == '5' && lastKey != 'E')
+      lastKey = '5';
+    if (key == '6' && lastKey != 'E')
+      lastKey = '6';
 
     // --- Extension Key ---
     if (key == 'E')
@@ -176,9 +202,100 @@ int main(int argc, char *argv[]) {
       // Resize back to original size for display
       cv::resize(colorMapped, output, frame.size());
       currentImage = &output;
-    } else if (lastKey == 'E') {
-      // Extension Mode
-      processVideoExtension(frame, output, key);
+    }
+
+    //-----Task 12-----
+    else if (lastKey == '1') {
+      // Task 12-A: Enhanced High Contrast + Saturation
+      cv::Mat hsv;
+      cv::cvtColor(frame, hsv, cv::COLOR_BGR2HSV);
+
+      for (int i = 0; i < hsv.rows; i++) {
+        for (int j = 0; j < hsv.cols; j++) {
+          cv::Vec3b &pixel = hsv.at<cv::Vec3b>(i, j);
+
+          // EXTREME saturation boost for dramatic effect
+          int s = (int)(pixel[1] * 2.5); // Increased from 1.8 to 2.5
+          pixel[1] = std::min(255, s);
+
+          // STRONG contrast and brightness
+          int v = (int)((pixel[2] - 128) * 2.0 + 128 +
+                        50); // Increased multiplier and offset
+          pixel[2] = std::max(0, std::min(255, v));
+
+          // Optional: slight hue shift for extra pop
+          pixel[0] = (pixel[0] + 10) % 180;
+        }
+      }
+
+      cv::cvtColor(hsv, output, cv::COLOR_HSV2BGR);
+      currentImage = &output;
+
+    } else if (lastKey == '2') {
+      // Task 12-B: Strong Emboss
+      cv::Mat sobelX, sobelY;
+      sobelX3x3(frame, sobelX);
+      sobelY3x3(frame, sobelY);
+
+      cv::Mat emboss16S = cv::Mat::zeros(frame.size(), CV_16SC3);
+      for (int i = 0; i < sobelX.rows; i++) {
+        for (int j = 0; j < sobelX.cols; j++) {
+          for (int c = 0; c < 3; c++) {
+            short sx = sobelX.at<cv::Vec3s>(i, j)[c];
+            short sy = sobelY.at<cv::Vec3s>(i, j)[c];
+            emboss16S.at<cv::Vec3s>(i, j)[c] = (sx + sy) / 2;
+          }
+        }
+      }
+
+      cv::Mat gray;
+      cv::cvtColor(frame, gray, cv::COLOR_BGR2GRAY);
+      cv::cvtColor(gray, output, cv::COLOR_GRAY2BGR);
+
+      for (int i = 0; i < output.rows; i++) {
+        for (int j = 0; j < output.cols; j++) {
+          for (int c = 0; c < 3; c++) {
+            int base = output.at<cv::Vec3b>(i, j)[c];
+            int embossVal = emboss16S.at<cv::Vec3s>(i, j)[c];
+            int result = base + embossVal * 3 + 128;
+            output.at<cv::Vec3b>(i, j)[c] = std::max(0, std::min(255, result));
+          }
+        }
+      }
+      currentImage = &output;
+
+    } else if (lastKey == '3') {
+      // Task 12-C: Edge Detection
+      cv::Mat fakeDepth = cv::Mat::zeros(frame.size(), CV_8UC1);
+      int centerX = frame.cols / 2;
+      int centerY = frame.rows / 2;
+      float maxDist = sqrt(pow(centerX, 2) + pow(centerY, 2));
+
+      // Create more aggressive depth gradient
+      for (int i = 0; i < fakeDepth.rows; i++) {
+        for (int j = 0; j < fakeDepth.cols; j++) {
+          float dist = sqrt(pow(j - centerX, 2) + pow(i - centerY, 2));
+          // Amplify depth differences
+          float depthVal =
+              pow(dist / maxDist, 0.7) * 255; // Power < 1 increases contrast
+          fakeDepth.at<uchar>(i, j) = std::min(255, (int)depthVal);
+        }
+      }
+
+      // Apply HEAVY fog with stronger density
+      applyFog(
+          frame, fakeDepth, output, 1.2,
+          cv::Scalar(
+              180, 190,
+              220)); // Increased density from 0.85 to 1.2, darker fog color
+      currentImage = &output;
+    }
+
+    //-----Extension (Keys 4, 5, 6) moved to processVideoExtension-----
+
+    else if (lastKey == 'E') {
+      // Extension Mode (Keys 1-9 internal)
+      processVideoExtension(frame, output, key, frameCounter);
       currentImage = &output;
     } else {
       currentImage = &frame;
@@ -186,14 +303,29 @@ int main(int argc, char *argv[]) {
 
     cv::imshow("Video", *currentImage);
 
-    if (key == 's')
+    // Frame Counter Update for Animations
+    frameCounter++;
+
+    if (key == 's') {
       saveUniqueImage(*currentImage);
+
+      // Saving original frame for comparison in report
+      saveUniqueImage(frame);
+    }
   }
   printf("Terminating\n");
   delete capdev;
   return (0);
 }
 
+/**
+ * @brief Saves the current frame to a unique filename.
+ *
+ * Generates a filename in the format "capture_N.png" where N is an increasing
+ * integer, ensuring no existing file is overwritten.
+ *
+ * @param frame [const cv::Mat&] The image frame to be saved.
+ */
 void saveUniqueImage(const cv::Mat &frame) {
   int counter = 0;
   std::string filename;
