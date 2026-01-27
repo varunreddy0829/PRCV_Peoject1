@@ -18,7 +18,7 @@
   - `extensions.h`
   - 'Makefile'
 - PDF report
-- README.md (this file)
+- README.md and README.pdf (pdf version of this file)
 
 ## Video Links
 - No external video links submitted.
